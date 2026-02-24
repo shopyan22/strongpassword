@@ -1,0 +1,236 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Password Generator - Hacker Style</title>
+    <style>
+        :root {
+            --neon-green: #00ff41;
+            --dark-bg: #0a0a0a;
+            --panel-bg: rgba(5, 20, 5, 0.95); /* Lebih gelap */
+        }
+
+        body {
+            background-color: var(--dark-bg);
+            color: var(--neon-green);
+            font-family: 'Courier New', Courier, monospace;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            background-image: radial-gradient(rgba(0, 255, 65, 0.05) 1px, transparent 1px);
+            background-size: 25px 25px;
+        }
+
+        .container {
+            width: 95%;
+            max-width: 500px;
+        }
+
+        h1 {
+            text-align: center;
+            letter-spacing: 2px;
+            font-size: 1.8rem;
+            text-shadow: 0 0 10px var(--neon-green);
+            margin-bottom: 30px;
+        }
+
+        /* Password Box */
+        .password-box {
+            border: 2px solid var(--neon-green);
+            border-radius: 8px;
+            padding: 20px;
+            background: #000;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            box-shadow: 0 0 10px rgba(0, 255, 65, 0.1);
+        }
+
+        .display-area {
+            display: flex;
+            flex-direction: column;
+            width: 100%;
+        }
+
+        .label {
+            font-size: 1rem;
+            color: #fff;
+            margin-bottom: 8px;
+            font-weight: bold;
+        }
+
+        #password-text {
+            font-size: 1.5rem;
+            letter-spacing: 2px;
+            color: var(--neon-green);
+            font-weight: bold;
+            word-break: break-all;
+        }
+
+        /* Tombol Copy */
+        .copy-btn {
+            background: transparent;
+            color: var(--neon-green);
+            border: 1px solid var(--neon-green);
+            padding: 10px 15px;
+            font-weight: bold;
+            font-family: inherit;
+            cursor: pointer;
+            border-radius: 4px;
+            transition: 0.3s;
+            margin-left: 15px;
+            text-transform: uppercase;
+        }
+
+        .copy-btn:hover {
+            background: rgba(0, 255, 65, 0.1);
+            box-shadow: 0 0 8px var(--neon-green);
+        }
+
+        /* Specifications Panel */
+        .specs-panel {
+            background: var(--panel-bg);
+            border-radius: 12px;
+            padding: 25px;
+            border: 1px solid rgba(0, 255, 65, 0.3);
+            margin-bottom: 30px;
+        }
+
+        .specs-panel h2 {
+            margin: 0 0 15px 0;
+            font-size: 1.2rem;
+            color: #fff;
+        }
+
+        .specs-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .specs-list li {
+            margin: 10px 0;
+            font-size: 1rem;
+            color: var(--neon-green);
+            opacity: 0.9;
+        }
+
+        .specs-list li::before {
+            content: "— ";
+        }
+
+        /* Generate Button - Diperbaiki agar tidak terlalu terang */
+        .gen-btn {
+            width: 100%;
+            background: rgba(0, 40, 0, 0.3); /* Background sangat gelap */
+            border: 2px solid var(--neon-green);
+            color: var(--neon-green);
+            padding: 15px;
+            font-size: 1rem;
+            font-weight: bold;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: 0.4s;
+            letter-spacing: 2px;
+            border-radius: 8px;
+        }
+
+        .gen-btn:hover {
+            background: rgba(0, 255, 65, 0.05); /* Sedikit saja cahayanya */
+            box-shadow: 0 0 15px rgba(0, 255, 65, 0.4); /* Efek glow tipis */
+            color: var(--neon-green); /* Warna teks tetap hijau */
+        }
+
+        .gen-btn:active {
+            transform: scale(0.98);
+            background: rgba(0, 255, 65, 0.1);
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Password Generator</h1>
+
+    <div class="password-box">
+        <div class="display-area">
+            <span class="label">Password:</span>
+            <div id="password-text">Initializing...</div>
+        </div>
+        <button class="copy-btn" onclick="copyToClipboard()">Copy</button>
+    </div>
+
+    <div class="specs-panel">
+        <h2>Specifications:</h2>
+        <ul class="specs-list">
+            <li>12 characters</li>
+            <li>Letters (a–z)</li>
+            <li>Numbers (0–9)</li>
+            <li>Symbols (!@#$%^&*)</li>
+        </ul>
+    </div>
+
+    <button class="gen-btn" onclick="generatePassword()">Generate Password</button>
+</div>
+
+<script>
+    let currentPassword = "";
+
+    function generatePassword() {
+        const length = 12;
+        
+        // Kelompok karakter berdasarkan kategori
+        const charSets = {
+            letters: "abcdefghijklmnopqrstuvwxyz",
+            numbers: "0123456789",
+            symbols: "!@#$%^&*"
+        };
+
+        let result = [];
+
+        // 1. GARANSI: Masukkan minimal satu dari setiap jenis
+        result.push(charSets.letters.charAt(Math.floor(Math.random() * charSets.letters.length)));
+        result.push(charSets.numbers.charAt(Math.floor(Math.random() * charSets.numbers.length)));
+        result.push(charSets.symbols.charAt(Math.floor(Math.random() * charSets.symbols.length)));
+
+        // 2. SISANYA: Isi sisa karakter (9 karakter lagi) secara acak dari semua set
+        const allChars = charSets.letters + charSets.numbers + charSets.symbols;
+        for (let i = 3; i < length; i++) {
+            result.push(allChars.charAt(Math.floor(Math.random() * allChars.length)));
+        }
+
+        // 3. ACAK POSISI (Shuffle): Agar karakter garansi tidak selalu di depan
+        // Menggunakan algoritma Fisher-Yates shuffle
+        for (let i = result.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [result[i], result[j]] = [result[j], result[i]];
+        }
+
+        currentPassword = result.join("");
+        document.getElementById("password-text").innerText = currentPassword;
+    }
+
+    function copyToClipboard() {
+        if (!currentPassword) return;
+        
+        navigator.clipboard.writeText(currentPassword).then(() => {
+            const btn = document.querySelector('.copy-btn');
+            const originalText = btn.innerText;
+            btn.innerText = "Copied";
+            setTimeout(() => {
+                btn.innerText = originalText;
+            }, 1500);
+        });
+    }
+
+    // Auto-generate saat load
+    window.onload = generatePassword;
+</script>
+
+</body>
+</html>
